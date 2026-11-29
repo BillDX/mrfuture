@@ -57,6 +57,7 @@ Drafts stay on your Mac until they're ready: this repo is public, so anything pu
 - Site styles are in `assets/css/main.css`; templates are in `layouts/`.
 - Spot-art icons in `static/icons/` are the design system's full set of 24 (rocket, broadcast, tesla-coil, telescope, comet, vacuum-tube, globe and more). To refresh them after a design-system change, copy the new SVGs over the old ones. A post can pick any of them with `icon: name` in its settings.
 - Footer quotes rotate per page from `assets/data/quotes.csv` (rows with `footer` = `yes`).
+- Link previews: every page gets a 1200×630 card (its `og:image`), drawn by Hugo at build time from the page's title, kicker, date and icon (`layouts/_partials/preview-card.html`). Home, About, Back issues and Topics share a masthead card. Nothing to do per post. The card's inputs live in `assets/cards/` and come from `scripts/card_assets.py`: TrueType copies of the site fonts, the artwork (`base.svg` rendered to `base.png`) and PNGs of the icons. Run `/usr/bin/python3 scripts/card_assets.py` after changing the fonts, icons, tokens or `base.svg` (needs fontTools, brotli and Google Chrome).
 - Themes: each colour theme in the tokens file becomes a `[data-theme="…"]` block. Only "Pulp" exists today.
 
 ## Security

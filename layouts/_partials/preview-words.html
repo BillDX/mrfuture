@@ -1,0 +1,14 @@
+{{- /* Splits .text into words and measures each one, in em, with .font (one of
+       the fonts in assets/cards/card.json). Used to lay out preview cards.
+       Returns (dict "words" (slice (dict "t" WORD "w" WIDTH)...) "space" WIDTH). */}}
+{{- $widths := .font.widths }}
+{{- $fallback := .font.fallback }}
+{{- $words := slice }}
+{{- range split (replaceRE `\s+` " " .text | strings.TrimSpace) " " }}
+  {{- if . }}
+    {{- $w := 0.0 }}
+    {{- range split . "" }}{{ $w = add $w (index $widths . | default $fallback) }}{{ end }}
+    {{- $words = $words | append (dict "t" . "w" $w) }}
+  {{- end }}
+{{- end }}
+{{- return (dict "words" $words "space" (index $widths " " | default 0.25)) }}

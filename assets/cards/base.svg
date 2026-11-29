@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>Artwork for MrFuture.com link-preview cards</title>
+  <!-- The masthead's colour plates, stood upright for a 1200x630 card.
+       Colours come from tokens.css when scripts/card_assets.py renders this
+       file; the fallbacks are only for viewing it on its own.
+       Hugo adds the words and the page's spot-art icon at build time
+       (layouts/_partials/preview-card.html), so keep the left 780px clear. -->
+  <style>
+    .paper { fill: var(--paper, #f1e4c6); }
+    .tint { fill: var(--paper-deep, #e3cfa3); }
+    .red { fill: var(--rocket-red, #b8321f); }
+    .night { fill: var(--night-sky, #1b2a4a); }
+    .yellow { fill: var(--ray-yellow, #e8a317); }
+    .teal { fill: var(--atomic-teal, #1f6f6b); }
+    .orbit { fill: none; stroke: var(--ray-yellow, #e8a317); stroke-width: 12; }
+    .orbit-thin { stroke: var(--paper-deep, #e3cfa3); stroke-width: 4; }
+    .star { fill: var(--paper-deep, #e3cfa3); }
+    .ink { fill: var(--ink, #1f1a24); }
+    .port { fill: var(--paper, #f1e4c6); stroke: var(--ink, #1f1a24); stroke-width: 5; }
+  </style>
+  <defs>
+    <clipPath id="slab"><rect x="892" y="0" width="220" height="630"/></clipPath>
+  </defs>
+
+  <rect class="paper" width="1200" height="630"/>
+
+  <!-- Plates: tint and red on the left, the night-sky slab, yellow and teal on the right -->
+  <rect class="tint" x="812" y="100" width="80" height="262"/>
+  <rect class="red" x="812" y="362" width="80" height="268"/>
+  <rect class="night" x="892" y="0" width="220" height="630"/>
+  <rect class="yellow" x="1112" y="0" width="88" height="292"/>
+  <rect class="teal" x="1112" y="292" width="88" height="338"/>
+
+  <!-- Orbits rise from the slab's lower-left corner; the red planet rides the thin one -->
+  <g clip-path="url(#slab)">
+    <circle class="orbit" cx="892" cy="630" r="72"/>
+    <circle class="orbit" cx="892" cy="630" r="144"/>
+    <circle class="orbit orbit-thin" cx="892" cy="630" r="216"/>
+    <circle class="orbit" cx="892" cy="630" r="288"/>
+    <circle class="red" cx="1031" cy="465" r="24"/>
+    <rect class="star" x="1074" y="36" width="8" height="8"/>
+    <rect class="star" x="914" y="58" width="5" height="5"/>
+    <rect class="star" x="1090" y="262" width="5" height="5"/>
+    <rect class="star" x="922" y="290" width="5" height="5"/>
+  </g>
+
+  <!-- Porthole: the page's spot-art icon is pasted in here -->
+  <circle class="port" cx="1002" cy="164" r="82"/>
+
+  <!-- Rule above the signature line -->
+  <rect class="ink" x="64" y="522" width="708" height="3"/>
+</svg>

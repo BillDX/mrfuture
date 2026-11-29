@@ -88,6 +88,8 @@ video: ""
 
 For a **project**: `status: shipped` (or `active`, `paused`, `archived`), `repo:`, `download:`. For a **link**: `link_url: "https://…"`.
 
+**Link previews take care of themselves.** When a page is shared on LinkedIn, Slack or iMessage, it shows a pulp-cover card made from the title, the kind of post, the date and the post's icon. To give a post a different icon (on the site and on its card), add `icon: robot` (or any name from `static/icons/`).
+
 ---
 
 ## Way 2: write on your Mac, preview, then publish

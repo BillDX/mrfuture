@@ -1,0 +1,146 @@
+{{- /* Link-preview card: the 1200x630 picture LinkedIn, Slack, iMessage and
+       others show when someone shares a page (og:image). Drawn at build time:
+       Hugo writes the page's kicker, headline and signature onto the artwork
+       in assets/cards/base.png and pastes the page's spot-art icon into the
+       porthole. Fonts, palette, artwork and icons come from
+       scripts/card_assets.py; the layout numbers here match assets/cards/base.svg.
+       Returns (dict "image" RESOURCE "alt" STRING). */}}
+{{- $card := resources.Get "cards/card.json" | transform.Unmarshal }}
+{{- $ink := $card.palette.ink }}
+{{- $muted := index $card.palette "ink-muted" }}
+{{- $red := index $card.palette "rocket-red" }}
+{{- $fd := $card.fonts.display }}
+{{- $fm := $card.fonts.mono }}
+{{- $fk := $card.fonts.deck }}
+{{- $display := resources.Get $fd.file }}
+{{- $mono := resources.Get $fm.file }}
+{{- $deck := resources.Get $fk.file }}
+
+{{- /* Text column (x 64 to 772) and the rule above the signature (y 522) are in base.svg.
+       images.Text places text by the top of its line box, one ascent above the
+       baseline, so each y below is worked out from a baseline. */}}
+{{- $x := 64 }}
+{{- $right := 772 }}
+{{- $colW := 708.0 }}
+{{- $lead := 0.92 }}
+{{- $kickerSize := 26.0 }}
+{{- $kickerY := int (sub 96 (math.Ceil (mul $fm.ascent $kickerSize))) }}
+
+{{- $filters := slice }}
+{{- $icon := "rocket" }}
+{{- $alt := "" }}
+
+{{- if or .IsHome (eq .Kind "taxonomy") (and .IsPage (eq .Section "")) }}
+  {{- /* Masthead card, for the home page, About, Back issues and the Topics index */}}
+  {{- $kicker := printf "Est. %d · %s" site.Params.launchYear site.Params.location | upper }}
+  {{- $filters = $filters | append (images.Text $kicker (dict "font" $mono "size" $kickerSize "color" $red "x" $x "y" $kickerY)) }}
+
+  {{- $name := partial "preview-words.html" (dict "text" "MR FUTURE" "font" $fd) }}
+  {{- $nameEm := 0.0 }}
+  {{- range $name.words }}{{ $nameEm = add $nameEm .w }}{{ end }}
+  {{- $nameEm = add $nameEm (mul $name.space (sub (len $name.words) 1)) }}
+  {{- $nameSize := math.Min 200 (math.Floor (div $colW $nameEm)) }}
+  {{- $nameBase := add 150 (mul $fd.cap $nameSize) }}
+  {{- $filters = $filters | append (images.Text "MR FUTURE" (dict "font" $display "size" $nameSize "color" $ink "x" $x "y" (int (sub $nameBase (math.Ceil (mul $fd.ascent $nameSize)))))) }}
+
+  {{- $deckSize := 36.0 }}
+  {{- $deckText := replace site.Params.mastheadLine "'" "’" }}
+  {{- $dw := partial "preview-words.html" (dict "text" $deckText "font" $fk) }}
+  {{- $deckLines := (partial "preview-wrap.html" (dict "words" $dw.words "space" $dw.space "max" (div $colW $deckSize))).lines }}
+  {{- range $i, $line := first 3 $deckLines }}
+    {{- $base := add (add $nameBase 66) (mul $i 46) }}
+    {{- $filters = $filters | append (images.Text $line (dict "font" $deck "size" $deckSize "color" $ink "x" $x "y" (int (sub $base (math.Ceil (mul $fk.ascent $deckSize)))))) }}
+  {{- end }}
+
+  {{- /* The motto under the rule: the quote, then who said it */}}
+  {{- $quoteSize := 20.0 }}
+  {{- $quoteY := int (sub 560 (math.Ceil (mul $fm.ascent $quoteSize))) }}
+  {{- $filters = $filters | append (images.Text (printf "“%s”" site.Params.mottoQuote) (dict "font" $mono "size" $quoteSize "color" $muted "x" $x "y" $quoteY)) }}
+  {{- $filters = $filters | append (images.Text (printf "— %s" site.Params.mottoSource) (dict "font" $mono "size" $quoteSize "color" $muted "x" $x "y" (add $quoteY 26))) }}
+
+  {{- $alt = printf "%s: %s" site.Title site.Params.mastheadLine }}
+
+{{- else }}
+  {{- /* Headline card, for posts, talks, projects, section lists and topics */}}
+  {{- $k := partial "kind.html" (dict "Section" .Section) }}
+  {{- $label := $k.label }}
+  {{- $plain := $k.plain }}
+  {{- $icon = $k.icon }}
+  {{- if eq .Kind "term" }}{{ $label = "Topic" }}{{ $plain = "Topic" }}{{ $icon = "dial" }}{{ end }}
+  {{- with .Params.kicker }}{{ $label = . }}{{ end }}
+  {{- with .Params.icon }}{{ $icon = . }}{{ end }}
+  {{- $kicker := $label }}
+  {{- if and .IsPage (ne .Section "projects") }}{{ $kicker = printf "%s · %s" $label (.Date.Format "Jan 2, 2006") }}{{ end }}
+
+  {{- /* Headline: the largest size whose lines fit the room (340px from the
+         top of the capitals to the last baseline), evened out like CSS
+         text-wrap: balance. A size is passed over if evening out still leaves
+         a line under half as wide as the longest; if every size does, the
+         largest that fits wins anyway. */}}
+  {{- $room := 340.0 }}
+  {{- $hw := partial "preview-words.html" (dict "text" (upper .Title) "font" $fd) }}
+  {{- $size := 0.0 }}
+  {{- $lines := slice }}
+  {{- $firstFit := dict }}
+  {{- range slice 168 148 128 112 100 90 80 72 64 56 }}
+    {{- $s := float . }}
+    {{- $try := partial "preview-wrap.html" (dict "words" $hw.words "space" $hw.space "max" (div $colW $s)) }}
+    {{- $n := len $try.lines }}
+    {{- if and $try.fits (le (add (mul $fd.cap $s) (mul (sub $n 1) (mul $lead $s))) $room) }}
+      {{- if gt $n 1 }}
+        {{- range slice 0.95 0.9 0.85 0.8 0.75 0.7 0.65 0.6 }}
+          {{- $narrow := partial "preview-wrap.html" (dict "words" $hw.words "space" $hw.space "max" (div (mul $colW .) $s)) }}
+          {{- if and $narrow.fits (eq (len $narrow.lines) $n) }}{{ $try = $narrow }}{{ else }}{{ break }}{{ end }}
+        {{- end }}
+      {{- end }}
+      {{- if not $firstFit }}{{ $firstFit = dict "size" $s "lines" $try.lines }}{{ end }}
+      {{- if or (eq $n 1) (ge (div (math.Min $try.widths) (math.Max $try.widths)) 0.5) }}
+        {{- $size = $s }}
+        {{- $lines = $try.lines }}
+        {{- break }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if and (not $size) $firstFit }}
+    {{- $size = $firstFit.size }}
+    {{- $lines = $firstFit.lines }}
+  {{- end }}
+  {{- if not $size }}
+    {{- /* Too long even at the smallest size: keep what fits and end with an ellipsis */}}
+    {{- $size = 56.0 }}
+    {{- $try := partial "preview-wrap.html" (dict "words" $hw.words "space" $hw.space "max" (div $colW $size)) }}
+    {{- $max := add 1 (int (math.Floor (div (sub $room (mul $fd.cap $size)) (mul $lead $size)))) }}
+    {{- $lines = first $max $try.lines }}
+    {{- if gt (len $try.lines) $max }}
+      {{- $lines = (first (sub $max 1) $lines) | append (printf "%s…" (index $lines (sub $max 1))) }}
+    {{- end }}
+  {{- end }}
+
+  {{- /* Kicker and headline move as one block, centred between y 81 and 490;
+         a headline that needs all its room fills that space exactly. */}}
+  {{- $kickerCap := mul $fm.cap $kickerSize }}
+  {{- $gap := 54.0 }}
+  {{- $blockH := add (mul $fd.cap $size) (mul (sub (len $lines) 1) (mul $lead $size)) }}
+  {{- $groupTop := add 81 (div (sub $room $blockH) 2) }}
+  {{- $kickerBase := add $groupTop $kickerCap }}
+  {{- $top := add $kickerBase $gap }}
+  {{- $filters = $filters | append (images.Text (upper $kicker) (dict "font" $mono "size" $kickerSize "color" $red "x" $x "y" (int (math.Round (sub $kickerBase (math.Ceil (mul $fm.ascent $kickerSize))))))) }}
+  {{- range $i, $line := $lines }}
+    {{- $base := add (add $top (mul $fd.cap $size)) (mul $i (mul $lead $size)) }}
+    {{- $filters = $filters | append (images.Text $line (dict "font" $display "size" $size "color" $ink "x" $x "y" (int (math.Round (sub $base (math.Ceil (mul $fd.ascent $size))))))) }}
+  {{- end }}
+
+  {{- /* Signature under the rule: the wordmark, and who and where */}}
+  {{- $filters = $filters | append (images.Text "MR FUTURE" (dict "font" $display "size" 44 "color" $ink "x" $x "y" (int (sub 588 (math.Ceil (mul $fd.ascent 44)))))) }}
+  {{- $byline := printf "%s · %s" site.Params.author (urls.Parse site.BaseURL).Host | upper }}
+  {{- $filters = $filters | append (images.Text $byline (dict "font" $mono "size" 20 "color" $muted "x" $right "y" (int (sub 588 (math.Ceil (mul $fm.ascent 20)))) "alignx" "right")) }}
+
+  {{- $alt = cond .IsPage (printf "%s: %s, on %s" $plain .Title site.Title) (printf "%s, on %s" .Title site.Title) }}
+{{- end }}
+
+{{- /* The page's spot-art icon, centred in the porthole at 1002,164 */}}
+{{- $iconImg := resources.Get (printf "cards/icons/%s.png" $icon) | default (resources.Get "cards/icons/rocket.png") }}
+{{- $half := div $card.iconSize 2 }}
+{{- $filters = $filters | append (images.Overlay $iconImg (sub 1002 $half) (sub 164 $half)) }}
+
+{{- return (dict "image" (resources.Get "cards/base.png" | images.Filter $filters) "alt" $alt) }}

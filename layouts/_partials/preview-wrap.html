@@ -1,0 +1,30 @@
+{{- /* Breaks measured words (from preview-words.html) into lines no wider than
+       .max em. Takes (dict "words" WORDS "space" EM "max" EM).
+       Returns (dict "lines" (slice STRING...) "widths" (slice EM...) "fits" BOOL);
+       fits is false when one word alone is wider than a line. */}}
+{{- $lines := slice }}
+{{- $widths := slice }}
+{{- $cur := "" }}
+{{- $curW := 0.0 }}
+{{- $fits := true }}
+{{- range .words }}
+  {{- if gt .w $.max }}{{ $fits = false }}{{ end }}
+  {{- $next := add (add $curW $.space) .w }}
+  {{- if eq $cur "" }}
+    {{- $cur = .t }}
+    {{- $curW = .w }}
+  {{- else if le $next $.max }}
+    {{- $cur = printf "%s %s" $cur .t }}
+    {{- $curW = $next }}
+  {{- else }}
+    {{- $lines = $lines | append $cur }}
+    {{- $widths = $widths | append $curW }}
+    {{- $cur = .t }}
+    {{- $curW = .w }}
+  {{- end }}
+{{- end }}
+{{- with $cur }}
+  {{- $lines = $lines | append . }}
+  {{- $widths = $widths | append $curW }}
+{{- end }}
+{{- return (dict "lines" $lines "widths" $widths "fits" $fits) }}
