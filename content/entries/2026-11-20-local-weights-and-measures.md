@@ -1,14 +1,14 @@
 ---
-title: "Dec 10 in Boulder: Local Weights & Measures"
+title: "Dec 17 in Boulder: Local Weights & Measures"
 slug: "local-weights-and-measures"
 date: 2026-11-20T07:30:00-07:00
-summary: "On December 10 I'm hosting the AI/ML Engineering meetup in Boulder: three mini demos that open up model weights, from LLM mind reading to LoRA remixing."
+summary: "On December 17 I'm hosting the AI/ML Engineering meetup in Boulder: three mini demos that open up model weights, from LLM mind reading to LoRA remixing."
 tags: [local-ai, qwen, community, model-weights, lora]
 ---
 
-On Thursday, December 10, I'm hosting the AI/ML Engineering meetup (an RMAIIG subgroup) in Boulder: **Local Weights & Measures: LLM Mind Reading, Brain Surgery, and LoRA Remix**.
+On Thursday, December 17, I'm hosting the AI/ML Engineering meetup (an RMAIIG subgroup) in Boulder: **Local Weights & Measures: LLM Mind Reading, Brain Surgery, and LoRA Remix**.
 
-- **When:** Thursday, December 10, 9:00 to 11:00 AM MST
+- **When:** Thursday, December 17, 9:00 to 11:00 AM MST (moved from December 10)
 - **Where:** Founder Central by Sweater, 2000 Central Ave #100, Boulder, CO 80301
 - **RSVP:** [on Meetup](https://www.meetup.com/ai-ml-engineering-aie-an-rmaiig-subgroup/events/317474262/)
 
